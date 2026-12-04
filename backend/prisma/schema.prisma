@@ -24,6 +24,12 @@ model User {
 
   // one user can own multiple artworks.
   artworks     Artwork[]
+
+  // auctions created
+  createdAuctions Auction[] @relation("AuctionSeller")
+
+  // auctions won
+  wonAuctions Auction[] @relation("AuctionWinner")
 }
 
 // controls whether artwork is private, publicly discoverable,
@@ -65,4 +71,58 @@ model Artwork {
 
   // retrieval of published artwork in creation order
   @@index([status, createdAt])
+
+  // artwork can have multiple auctions
+  auctions Auction[]
 }
+
+
+// different statuses of auction
+enum AuctionStatus {
+  UPCOMING
+  ACTIVE
+  ENDED
+  CANCELLED
+}
+
+model Auction {
+  // unique identifier for each auction
+  id Int @id @default(autoincrement())
+
+  // artwork being auctioned
+  artworkId Int
+  artwork   Artwork @relation(fields: [artworkId], references: [id], onDelete: Restrict)
+
+  // seller who created this auction
+  sellerId Int
+  seller   User @relation("AuctionSeller", fields: [sellerId], references: [id], onDelete: Restrict)
+
+  // opening price and current highest price
+  startingPrice Decimal @db.Decimal(10, 2)
+  currentPrice  Decimal @db.Decimal(10, 2)
+
+  // minimum amount by which a new bid must increase
+  minBidIncrement Decimal @db.Decimal(10, 2)
+
+  // scheduled opening and closing times
+  startAt DateTime
+  endAt   DateTime
+
+  // auction status
+  status AuctionStatus @default(UPCOMING)
+
+  // winning user assigned when auction ends
+  winnerId Int?
+  winner   User? @relation("AuctionWinner", fields: [winnerId], references: [id], onDelete: SetNull)
+
+  // timestamps
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // retrieve seller's auctions and filter auctions by status and time
+  @@index([sellerId, createdAt])
+  @@index([status, startAt, endAt])
+  @@index([endAt])
+  @@index([artworkId])
+}
+

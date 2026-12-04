@@ -71,9 +71,9 @@
 - [x] Artwork status management
 - [x] Image upload
 - [x] Cloudinary integration
-- [ ] Artwork search
-- [ ] Artwork filtering
-- [ ] Pagination
+- [x] Artwork search
+- [x] Artwork filtering
+- [x] Pagination
 
 ---
 
