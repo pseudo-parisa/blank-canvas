@@ -190,6 +190,28 @@ export class AuctionsService {
             name: true,
           },
         },
+        bids: {
+            orderBy: {
+                createdAt: 'desc',
+            },
+            take: 5,
+            select: {
+                id: true,
+                amount: true,
+                createdAt: true,
+                bidder: {
+                    select: {
+                        id: true,
+                        name: true,
+                    },
+                },
+            },
+        },
+        _count: {
+            select: {
+                bids: true,
+            },
+        },
       },
     });
 
@@ -346,38 +368,97 @@ export class AuctionsService {
   async updateAuctionStatuses() {
     const now = new Date();
 
-    // auctions become active at their scheduled start time 
+    // auctions that have reached their start time become active
     await this.prisma.auction.updateMany({
-      where: {
+        where: {
         status: AuctionStatus.UPCOMING,
-        startAt: { lte: now },
-        endAt: { gt: now },
-      },
-      data: {
-        status: AuctionStatus.ACTIVE,
-      },
-    });
-
-    // auctions end when their end time passes
-    await this.prisma.auction.updateMany({
-      where: {
-        status: {
-          in: [
-            AuctionStatus.UPCOMING,
-            AuctionStatus.ACTIVE,
-          ],
+        startAt: {
+            lte: now,
         },
-        endAt: { lte: now },
-      },
-      data: {
-        status: AuctionStatus.ENDED,
-      },
+        endAt: {
+            gt: now,
+        },
+        },
+        data: {
+        status: AuctionStatus.ACTIVE,
+        },
     });
-  }
 
-  // run the lifecycle check automatically every minute
-  @Cron(CronExpression.EVERY_MINUTE)
-  async handleAuctionLifecycle() {
+    // find auctions that have reached their end time
+    const expiredAuctions = await this.prisma.auction.findMany({
+        where: {
+        status: {
+            in: [AuctionStatus.UPCOMING, AuctionStatus.ACTIVE],
+        },
+        endAt: {
+            lte: now,
+        },
+        },
+        select: {
+        id: true,
+        },
+    });
+
+    // finalize each expired auction separately inside a transaction
+    for (const auction of expiredAuctions) {
+        await this.prisma.$transaction(async (tx) => {
+        const txNow = new Date();
+
+        // recheck auction inside transaction to prevent race conditions
+        const currentAuction = await tx.auction.findUnique({
+            where: {
+            id: auction.id,
+            },
+        });
+
+        if (
+            !currentAuction ||
+            (currentAuction.status !== AuctionStatus.UPCOMING &&
+            currentAuction.status !== AuctionStatus.ACTIVE) ||
+            currentAuction.endAt > txNow
+        ) {
+            return;
+        }
+
+        // find the highest bid
+        // earlier bid wins ties
+        const highestBid = await tx.bid.findFirst({
+            where: {
+            auctionId: auction.id,
+            },
+            orderBy: [
+            {
+                amount: 'desc',
+            },
+            {
+                createdAt: 'asc',
+            },
+            {
+                id: 'asc',
+            },
+            ],
+            select: {
+            bidderId: true,
+            },
+        });
+
+        // mark auction as ended and record winner
+        await tx.auction.update({
+            where: {
+            id: auction.id,
+            },
+            data: {
+            status: AuctionStatus.ENDED,
+            winnerId: highestBid?.bidderId ?? null,
+            },
+        });
+        });
+    }
+    }
+
+    // run lifecycle check automatically every minute
+    @Cron(CronExpression.EVERY_MINUTE)
+    async handleAuctionLifecycle() {
     await this.updateAuctionStatuses();
-  }
+    }
 }

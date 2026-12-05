@@ -7,6 +7,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { ArtworksModule } from './artworks/artworks.module.js';
 import { AuctionsModule } from './auctions/auctions.module.js';
 import { ScheduleModule } from '@nestjs/schedule';
+import { BidsModule } from './bids/bids.module.js';
 
 @Module({
   imports: [
@@ -18,6 +19,7 @@ import { ScheduleModule } from '@nestjs/schedule';
     ArtworksModule,
     AuctionsModule,
     ScheduleModule.forRoot(),
+    BidsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
