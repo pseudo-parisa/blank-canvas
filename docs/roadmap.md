@@ -90,22 +90,22 @@
 - [x] Minimum bid increment
 - [x] Auction countdown
 - [x] Auction expiration
-- [ ] Winner determination
+- [x] Winner determination
 
 ---
 
 ## Phase 6 — Bidding
 
-- [ ] Bid database model
-- [ ] Place bid API
-- [ ] Bid validation
-- [ ] Bid ownership tracking
-- [ ] Bid history
-- [ ] Current bid display
-- [ ] Winning/outbid state
-- [ ] Invalid bid handling
-- [ ] Transaction-safe bid processing
-- [ ] Concurrent bidding protection
+- [x] Bid database model
+- [x] Place bid API
+- [x] Bid validation
+- [x] Bid ownership tracking
+- [x] Bid history
+- [x] Current bid display
+- [x] Winning/outbid state
+- [x] Invalid bid handling
+- [x] Transaction-safe bid processing
+- [x] Concurrent bidding protection
 
 ---
 
