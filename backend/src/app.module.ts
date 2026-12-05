@@ -5,6 +5,8 @@ import { AppController } from "./app.controller.js";
 import { AppService } from "./app.service.js";
 import { AuthModule } from './auth/auth.module.js';
 import { ArtworksModule } from './artworks/artworks.module.js';
+import { AuctionsModule } from './auctions/auctions.module.js';
+import { ScheduleModule } from '@nestjs/schedule';
 
 @Module({
   imports: [
@@ -14,6 +16,8 @@ import { ArtworksModule } from './artworks/artworks.module.js';
     PrismaModule,
     AuthModule,
     ArtworksModule,
+    AuctionsModule,
+    ScheduleModule.forRoot(),
   ],
   controllers: [AppController],
   providers: [AppService],

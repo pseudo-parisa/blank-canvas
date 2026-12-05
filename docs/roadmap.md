@@ -79,17 +79,17 @@
 
 ## Phase 5 — Auction System
 
-- [ ] Auction database model
-- [ ] Auction creation
-- [ ] Auction editing
-- [ ] Auction ownership and authorization
-- [ ] Auction validation
-- [ ] Auction states
-- [ ] Start/end times
-- [ ] Starting price
-- [ ] Minimum bid increment
-- [ ] Auction countdown
-- [ ] Auction expiration
+- [x] Auction database model
+- [x] Auction creation
+- [x] Auction editing
+- [x] Auction ownership and authorization
+- [x] Auction validation
+- [x] Auction states
+- [x] Start/end times
+- [x] Starting price
+- [x] Minimum bid increment
+- [x] Auction countdown
+- [x] Auction expiration
 - [ ] Winner determination
 
 ---
