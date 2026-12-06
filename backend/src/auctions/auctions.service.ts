@@ -19,9 +19,15 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateAuctionDto } from './dto/create-auction.dto.js';
 import { UpdateAuctionDto } from './dto/update-auction.dto.js';
 
+import { RealtimeGateway } from '../realtime/realtime.gateway.js';
+
 @Injectable()
 export class AuctionsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly realtimeGateway: RealtimeGateway
+  ) {}
+
   // CREATE AUCTION
   async create(
     sellerId: number,
@@ -401,31 +407,29 @@ export class AuctionsService {
 
     // finalize each expired auction separately inside a transaction
     for (const auction of expiredAuctions) {
-        await this.prisma.$transaction(async (tx) => {
-        const txNow = new Date();
-
+      const finalized = await this.prisma.$transaction(async (tx) => {
         // recheck auction inside transaction to prevent race conditions
         const currentAuction = await tx.auction.findUnique({
-            where: {
+          where: {
             id: auction.id,
-            },
+          },
         });
 
         if (
             !currentAuction ||
-            (currentAuction.status !== AuctionStatus.UPCOMING &&
-            currentAuction.status !== AuctionStatus.ACTIVE) ||
-            currentAuction.endAt > txNow
+            currentAuction.status === 'ENDED' ||
+            currentAuction.status === 'CANCELLED' ||
+            currentAuction.endAt > new Date()
         ) {
-            return;
+            return null;
         }
 
         // find the highest bid
         // earlier bid wins ties
         const highestBid = await tx.bid.findFirst({
-            where: {
+          where: {
             auctionId: auction.id,
-            },
+          },
             orderBy: [
             {
                 amount: 'desc',
@@ -438,27 +442,40 @@ export class AuctionsService {
             },
             ],
             select: {
-            bidderId: true,
+              bidderId: true,
             },
         });
 
         // mark auction as ended and record winner
         await tx.auction.update({
-            where: {
+          where: {
             id: auction.id,
-            },
-            data: {
-            status: AuctionStatus.ENDED,
+          },
+          data: {
+            status: 'ENDED',
             winnerId: highestBid?.bidderId ?? null,
-            },
+          },
         });
-        });
+
+        return {
+          winnerId: highestBid?.bidderId ?? null,
+        }; 
+
+      });
+
+      // broadcast the final result to everyone viewing the auction
+      if (finalized) {
+        this.realtimeGateway.emitAuctionEnded(
+          auction.id,
+          finalized.winnerId,
+        );
+      }
     }
-    }
+  }
 
     // run lifecycle check automatically every minute
     @Cron(CronExpression.EVERY_MINUTE)
     async handleAuctionLifecycle() {
-    await this.updateAuctionStatuses();
+      await this.updateAuctionStatuses();
     }
 }

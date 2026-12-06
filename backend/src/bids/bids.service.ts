@@ -10,9 +10,14 @@ import { PrismaService } from '../prisma/prisma.service.js';
 
 import { CreateBidDto } from './dto/create-bid.dto.js';
 
+import { RealtimeGateway } from '../realtime/realtime.gateway.js';
+
 @Injectable()
 export class BidsService {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService, 
+    private readonly realtimeGateway: RealtimeGateway
+  ) {}
 
   // place a bid
   async create(
@@ -25,7 +30,7 @@ export class BidsService {
 
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       try {
-        return await this.prisma.$transaction(
+        const result = await this.prisma.$transaction(
           async (tx) => {
             const now = new Date();
 
@@ -115,6 +120,16 @@ export class BidsService {
               Prisma.TransactionIsolationLevel.Serializable,
           },
         );
+        
+        // broadcast only after transaction has successfully committed
+        this.realtimeGateway.emitNewBid(
+          auctionId,
+          result.bid,
+          result.currentPrice,
+        );
+
+        return result;
+
       } catch (error) {
         // retry concurrent transactions that were rejected
         if (

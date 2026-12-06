@@ -8,6 +8,7 @@ import { ArtworksModule } from './artworks/artworks.module.js';
 import { AuctionsModule } from './auctions/auctions.module.js';
 import { ScheduleModule } from '@nestjs/schedule';
 import { BidsModule } from './bids/bids.module.js';
+import { RealtimeModule } from './realtime/realtime.module.js';
 
 @Module({
   imports: [
@@ -20,6 +21,7 @@ import { BidsModule } from './bids/bids.module.js';
     AuctionsModule,
     ScheduleModule.forRoot(),
     BidsModule,
+    RealtimeModule,
   ],
   controllers: [AppController],
   providers: [AppService],
