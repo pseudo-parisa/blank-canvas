@@ -74,9 +74,10 @@ blank-canvas/
 │   │   │   └── route/
 │   │   │
 │   │   ├── context/
-│   │   ├── features/
-│   │   │   ├── mockArtworks.ts
-│   │   │   └── mockAuctions.ts
+│   │   ├── hooks/
+│   │   │   ├── useArtworks.ts
+│   │   │   ├── useAuctionRealtime.ts
+│   │   │   ├── useAuctions.ts
 │   │   │
 │   │   ├── pages/
 │   │   │   ├── Home.tsx
@@ -91,6 +92,11 @@ blank-canvas/
 │   │   │   └── MyArtworks.tsx
 │   │   │
 │   │   ├── services/
+│   │   │   ├── artworks.ts
+│   │   │   └── auctions.ts
+│   │   │   ├── auth.ts
+│   │   │   └── api.ts
+│   │   │   
 │   │   ├── types/
 │   │   │   ├── artwork.ts
 │   │   │   └── auction.ts
@@ -119,7 +125,7 @@ blank-canvas/
 │   │
 │   └── ...
 │
-├── roadmap.md
+├── docs/
 └── README.md
 ```
 
@@ -187,6 +193,5 @@ Universiti Sains Malaysia
 
 **Currently In Progress**
 
-> **Phase 4 — Artwork Marketplace**
+> **Phase 6 & Phase 7 testing & verification ongoing**
 
-The next major milestone is the implementation of **auction and bidding systems**.
