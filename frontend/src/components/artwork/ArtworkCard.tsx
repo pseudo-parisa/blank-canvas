@@ -14,7 +14,7 @@ function ArtworkCard({ artwork }: ArtworkCardProps) {
             <div className="overflow-hidden bg-neutral-100">
                 <div className="relative aspect-[4/5] overflow-hidden">
                     <img
-                        src={artwork.image}
+                        src={artwork.imageUrl || "/placeholder-image.jpg"}
                         alt={artwork.title}
                         className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
@@ -31,7 +31,7 @@ function ArtworkCard({ artwork }: ArtworkCardProps) {
                 </h3>
 
                 <p className="mt-1 text-sm text-neutral-500">
-                    {artwork.artist}
+                    {artwork.seller?.name}
                 </p>
 
                 <div className="mt-4 flex items-center justify-between">
@@ -39,9 +39,6 @@ function ArtworkCard({ artwork }: ArtworkCardProps) {
                         {artwork.medium}
                     </span>
 
-                    <span className="font-medium text-neutral-900">
-                        ${artwork.price.toLocaleString()}
-                    </span>
                 </div>
             </div>
         </Link>

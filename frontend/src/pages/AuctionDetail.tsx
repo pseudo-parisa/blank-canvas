@@ -1,13 +1,14 @@
 import { useParams } from "react-router-dom";
-import { auctions } from "@/features/mockAuctions";
 import { useAuctionRealtime } from "@/hooks/useAuctionRealtime";
 import { useState } from "react";
+import { useAuctions } from "@/hooks/useAuctions";
 
 function AuctionDetail() {
     const { id } = useParams();
     const [bidAmount, setBidAmount] = useState("");
     const [submitting, setSubmitting] = useState(false);
     const [feedback, setFeedback] = useState<string | null>(null);
+    const { data: auctions = [] } = useAuctions();
 
     const auction = auctions.find(
         (item) => item.id === Number(id)
@@ -25,7 +26,7 @@ function AuctionDetail() {
 
     const { currentPrice, latestBid, connected, auctionEnded, winnerId, recentBids } = useAuctionRealtime({
         auctionId: auction.id,
-        initialPrice: auction.currentBid.toString(),
+        initialPrice: auction.currentPrice.toString(),
     });
 
     async function handlePlaceBid() {
@@ -72,8 +73,8 @@ function AuctionDetail() {
                     {/* Artwork */}
                     <div className="bg-neutral-100">
                         <img
-                            src={auction.image}
-                            alt={auction.title}
+                            src={auction.artwork?.imageUrl || "/placeholder-image.jpg"}
+                            alt={auction.artwork?.title}
                             className="h-auto w-full object-cover"
                         />
                     </div>
@@ -86,11 +87,11 @@ function AuctionDetail() {
                         </p>
 
                         <h1 className="serif mt-6 text-6xl text-neutral-900">
-                            {auction.title}
+                            {auction.artwork?.title}
                         </h1>
 
                         <p className="mt-3 text-lg text-neutral-500 ">
-                            {auction.artist}
+                            {auction.seller?.name}
                         </p>
 
                         {/* Bid Box */}
@@ -102,10 +103,6 @@ function AuctionDetail() {
 
                             <p className="mt-2 text-3xl font-medium sm:text-4xl">
                                 ${Number(currentPrice).toFixed(2)}
-                            </p>
-
-                            <p className="mt-2 text-sm text-neutral-400">
-                                {auction.bids} bids
                             </p>
 
                             <div className="mt-6 flex flex-col gap-3 sm:flex-row">
@@ -158,7 +155,7 @@ function AuctionDetail() {
                         <p className="mt-6 text-sm text-neutral-500">
                             Auction ends{" "}
                             {new Date(
-                                auction.endsAt
+                                auction.endAt
                             ).toLocaleString()}
                         </p>
                         

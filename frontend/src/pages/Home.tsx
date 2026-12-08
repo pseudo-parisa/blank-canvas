@@ -1,20 +1,43 @@
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import ArtworkCard from "@/components/artwork/ArtworkCard";
-import { artworks } from "@/features/mockArtworks";
+import { useArtworks } from "@/hooks/useArtworks";
 
 function Home() {
-    const featured = artworks.filter(
-        (artwork) => artwork.featured
-    );
+    const {
+        data: artworks = [],
+        isLoading,
+        isError,
+    } = useArtworks();
+
+    if (isLoading) {
+        return (
+            <div className="flex min-h-screen items-center justify-center">
+                <p className="text-lg text-neutral-500">
+                    Loading artworks...
+                </p>
+            </div>
+        );
+    }
+    if (isError) {
+        return (
+            <div className="flex min-h-screen items-center justify-center">
+                <p className="text-lg text-neutral-500">
+                    Error loading artworks. Please try again later.
+                </p>
+            </div>
+        );
+    }
+
+    const featuredArtworks = artworks.slice(0, 4);
 
     return (
         <div className="bg-[#f7f5fb]">
             <section className="min-h-[80vh] bg-[#e9e0f8] px-6 py-20">
                 <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
                     <div>
-                        <p className="text-sm uppercase tracking-[0.3em] text-violet-500">
-                            Art, Reimagined
+                        <p className="text-sm uppercase tracking-[0.25em] text-violet-500">
+                            Welcome to Blank Canvas
                         </p>
 
                         <h1 className="serif mt-6 text-6xl leading-[0.95] text-neutral-900 md:text-8xl">
@@ -49,19 +72,19 @@ function Home() {
                     <div className="relative">
                         <div className="aspect-[4/5] overflow-hidden bg-neutral-200">
                             <img
-                                src={featured[0]?.image}
-                                alt={featured[0]?.title}
+                                src={featuredArtworks[0]?.imageUrl || "/placeholder-image.jpg"}
+                                alt={featuredArtworks[0]?.title}
                                 className="h-full w-full object-cover"
                             />
                         </div>
 
                         <div className="absolute -bottom-6 -left-6 bg-white p-5 shadow-xl">
                             <p className="serif text-xl">
-                                {featured[0]?.title}
+                                {featuredArtworks[0]?.title}
                             </p>
 
                             <p className="mt-1 text-sm text-neutral-500">
-                                {featured[0]?.artist}
+                                {featuredArtworks[0]?.seller?.name}
                             </p>
                         </div>
                     </div>
@@ -90,7 +113,7 @@ function Home() {
                     </div>
 
                     <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                        {featured.map((artwork) => (
+                        {featuredArtworks.map((artwork) => (
                             <ArtworkCard
                                 key={artwork.id}
                                 artwork={artwork}

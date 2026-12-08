@@ -1,73 +1,53 @@
 import api from './api';
+import type { Artwork } from '@/types/artwork';
 
-// artwork statuses 
-export type ArtworkStatus = 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+function extractList<T>(response: unknown): T[] {
+  if (Array.isArray(response)) return response as T[];
 
-export interface Artwork {
-  id: number;
-  title: string;
-  description: string;
-  medium: string | null;
-  width: number | null;
-  height: number | null;
-  imageUrl: string | null;
-  status: ArtworkStatus;
-  sellerId: number;
-  createdAt: string;
-  updatedAt: string;
+  if (response && typeof response === 'object') {
+    const result = response as Record<string, unknown>;
+
+    if (Array.isArray(result.data)) return result.data as T[];
+    if (Array.isArray(result.items)) return result.items as T[];
+  }
+
+  return [];
 }
 
-// basic input for creating artwork
-export interface ArtworkInput {
-  title: string;
-  description: string;
-  medium?: string;
-  width?: number;
-  height?: number;
+export async function getArtworks(): Promise<Artwork[]> {
+  const response = await api.get('/artworks');
+  return extractList<Artwork>(response.data);
 }
 
-// fetch seller's artworks
+export async function getArtworkById(id: number): Promise<Artwork> {
+  const response = await api.get(`/artworks/${id}`);
+  return response.data;
+}
+
 export async function getMyArtworks(): Promise<Artwork[]> {
-  const response = await api.get<Artwork[]>('/artworks/mine');
+  const response = await api.get('/artworks/mine');
+  return extractList<Artwork>(response.data);
+}
+
+export async function createArtwork(artwork: Partial<Artwork>): Promise<Artwork> {
+  const response = await api.post('/artworks', artwork);
   return response.data;
 }
 
-// create new draft
-export async function createArtwork(
-  input: ArtworkInput,
-): Promise<Artwork> {
-  const response = await api.post<Artwork>('/artworks', input);
+export async function updateArtwork(id: number, artwork: Partial<Artwork>): Promise<Artwork> {
+  const response = await api.put(`/artworks/${id}`, artwork);
   return response.data;
 }
 
-// update existing artwork
-export async function updateArtwork(
-  id: number,
-  input: ArtworkInput,
-): Promise<Artwork> {
-  const response = await api.patch<Artwork>(`/artworks/${id}`, input);
-  return response.data;
-}
-
-// change status 
-export async function updateArtworkStatus(
-  id: number,
-  status: ArtworkStatus,
-): Promise<Artwork> {
-  const response = await api.patch<Artwork>(
-    `/artworks/${id}/status`,
-    { status },
-  );
-
-  return response.data;
-}
-
-// delete artwork
 export async function deleteArtwork(id: number): Promise<void> {
   await api.delete(`/artworks/${id}`);
 }
 
-// upload artwork image
+export async function updateArtworkStatus(id: number, status: Artwork['status']): Promise<Artwork> {
+  const response = await api.patch(`/artworks/${id}/status`, { status });
+  return response.data;
+}
+
 export async function uploadArtworkImage(
   artworkId: number,
   file: File,
@@ -82,4 +62,39 @@ export async function uploadArtworkImage(
   );
 
   return response.data;
+}
+
+export async function deleteArtworkImage(id: number): Promise<Artwork> {
+  const response = await api.delete(`/artworks/${id}/images`);
+  return response.data;
+}
+
+export async function getArtworkImage(id: number): Promise<Blob> {
+  const response = await api.get(`/artworks/${id}/images`, { responseType: 'blob' });
+  return response.data;
+}
+
+export async function getArtworkImageUrl(id: number): Promise<string> {
+  const response = await api.get(`/artworks/${id}/images/url`);
+  return response.data.url;
+}
+
+export async function getArtworkImagePublicId(id: number): Promise<string> {
+  const response = await api.get(`/artworks/${id}/images/public-id`);
+  return response.data.publicId;
+}
+
+export async function getArtworkImageMetadata(id: number): Promise<{ width: number; height: number }> {
+  const response = await api.get(`/artworks/${id}/images/metadata`);
+  return response.data;
+}
+
+export async function getArtworkImageDimensions(id: number): Promise<{ width: number; height: number }> {
+  const response = await api.get(`/artworks/${id}/images/dimensions`);
+  return response.data;
+}
+
+export async function getArtworkImageSize(id: number): Promise<number> {
+  const response = await api.get(`/artworks/${id}/images/size`);
+  return response.data.size;
 }

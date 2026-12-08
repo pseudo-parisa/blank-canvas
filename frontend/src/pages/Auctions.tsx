@@ -1,7 +1,9 @@
 import AuctionCard from "@/components/auction/AuctionCard";
-import { auctions } from "@/features/mockAuctions";
+import { useAuctions } from "@/hooks/useAuctions";
 
 function Auctions() {
+    const { data: auctions = [] } = useAuctions();
+
     return (
         <section className="min-h-screen bg-[#f7f5fb] px-6 py-16">
             <div className="mx-auto max-w-7xl">

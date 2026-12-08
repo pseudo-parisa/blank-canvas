@@ -1,7 +1,34 @@
 import ArtworkCard from "@/components/artwork/ArtworkCard";
-import { artworks } from "@/features/mockArtworks";
+import { useArtworks } from "@/hooks/useArtworks";
 
 function Browse() {
+    const {
+        data: artworks = [],
+        isLoading,
+        isError,
+    } = useArtworks();
+
+    if (isLoading) {
+        return (
+            <div className="flex min-h-screen items-center justify-center">
+                <p className="text-lg text-neutral-500">
+                    Loading artworks...
+                </p>
+            </div>
+        );
+    }
+    if (isError) {
+        return (
+            <div className="flex min-h-screen items-center justify-center">
+                <p className="text-lg text-neutral-500">
+                    Failed to load artworks. Please try again later.
+                </p>
+            </div>
+        );
+    }
+
+    const featuredArtworks = artworks.slice(0, 12);
+
     return (
         <section className="min-h-screen bg-[#f7f5fb] px-6 py-16">
             <div className="mx-auto max-w-7xl">
@@ -37,7 +64,7 @@ function Browse() {
                 </div>
 
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                    {artworks.map((artwork) => (
+                    {featuredArtworks.map((artwork) => (
                         <ArtworkCard
                             key={artwork.id}
                             artwork={artwork}

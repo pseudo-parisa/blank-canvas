@@ -6,11 +6,10 @@ import {
   getMyArtworks,
   updateArtwork,
   updateArtworkStatus,
-  uploadArtworkImage,
-  type Artwork,
-  type ArtworkInput,
-  type ArtworkStatus,
+  uploadArtworkImage,   
 } from '../services/artworks';
+
+import type { Artwork, ArtworkStatus, ArtworkInput } from '@/types/artwork';
 
 const emptyForm: ArtworkInput = {
   title: '',

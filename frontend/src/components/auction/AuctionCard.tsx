@@ -13,8 +13,8 @@ function AuctionCard({ auction }: AuctionCardProps) {
         >
             <div className="aspect-[4/5] overflow-hidden">
                 <img
-                    src={auction.image}
-                    alt={auction.title}
+                    src={auction.artwork?.imageUrl || "/placeholder-image.jpg"}
+                    alt={auction.artwork?.title}
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                 />
             </div>
@@ -25,11 +25,11 @@ function AuctionCard({ auction }: AuctionCardProps) {
                 </p>
 
                 <h3 className="serif mt-2 text-2xl">
-                    {auction.title}
+                    {auction.artwork?.title}
                 </h3>
 
                 <p className="mt-1 text-sm text-neutral-500">
-                    {auction.artist}
+                    {auction.seller?.name}
                 </p>
 
                 <div className="mt-6 flex items-end justify-between">
@@ -39,13 +39,9 @@ function AuctionCard({ auction }: AuctionCardProps) {
                         </p>
 
                         <p className="mt-1 text-xl font-medium">
-                            ${auction.currentBid.toLocaleString()}
+                            ${auction.currentPrice.toLocaleString()}
                         </p>
                     </div>
-
-                    <span className="text-sm text-neutral-500">
-                        {auction.bids} bids
-                    </span>
                 </div>
             </div>
         </Link>
