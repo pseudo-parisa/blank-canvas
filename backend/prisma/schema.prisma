@@ -33,6 +33,9 @@ model User {
 
   // bids placed by this user
   bids Bid[]
+
+  // artworks saved by this user
+  watchlist Watchlist[]
 }
 
 // controls whether artwork is private, publicly discoverable,
@@ -71,6 +74,9 @@ model Artwork {
 
   // artwork can have multiple auctions
   auctions Auction[]
+
+  // users who have saved this artwork
+  watchlistedBy Watchlist[]
 
   // retrieval of seller's artwork
   @@index([sellerId, createdAt])
@@ -150,4 +156,19 @@ model Bid {
   @@index([auctionId, createdAt])
   // retrieve a user's bidding history
   @@index([bidderId, createdAt])
+}
+
+model Watchlist {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  artworkId Int
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  artwork Artwork @relation(fields: [artworkId], references: [id], onDelete: Cascade)
+
+  // a user can only save an artwork once
+  @@unique([userId, artworkId])
+  @@index([userId, createdAt])
+  @@index([artworkId])
 }
