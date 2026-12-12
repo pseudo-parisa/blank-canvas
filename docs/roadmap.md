@@ -111,14 +111,14 @@
 
 ## Phase 7 — Real-Time Features
 
-- [ ] Socket.IO setup
-- [ ] Auction rooms
-- [ ] Room authorization
-- [ ] Live bid events
-- [ ] Live current-price updates
-- [ ] Auction-ended events
-- [ ] Client reconnection handling
-- [ ] Connection/error handling
+- [x] Socket.IO setup
+- [x] Auction rooms
+- [x] Room authorization
+- [x] Live bid events
+- [x] Live current-price updates
+- [x] Auction-ended events
+- [x] Client reconnection handling
+- [x] Connection/error handling
 
 ---
 
