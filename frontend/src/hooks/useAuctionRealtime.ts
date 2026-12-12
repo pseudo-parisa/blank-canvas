@@ -1,11 +1,8 @@
 import { useEffect, useState } from 'react';
-
 import { io, Socket } from 'socket.io-client';
+import type { Bid } from '@/types/auction';
 
-interface Bid {
-  id: number;
-  amount: string;
-  createdAt: string;
+interface RealtimeBid extends Bid {
   bidder: {
     id: number;
     name: string;
@@ -14,7 +11,7 @@ interface Bid {
 
 interface NewBidEvent {
   auctionId: number;
-  bid: Bid;
+  bid: RealtimeBid;
   currentPrice: string;
 }
 
@@ -30,35 +27,42 @@ interface UseAuctionRealtimeOptions {
 }
 
 const SOCKET_URL =
-  import.meta.env.VITE_API_URL ?? 'http://localhost:3000';
+  import.meta.env.VITE_API_URL || 'http://localhost:3000';
 
 export function useAuctionRealtime({
   auctionId,
   initialPrice,
 }: UseAuctionRealtimeOptions) {
   const [currentPrice, setCurrentPrice] = useState(initialPrice);
-  const [latestBid, setLatestBid] = useState<Bid | null>(null);
-  const [recentBids, setRecentBids] = useState<Bid[]>([]);
+  const [latestBid, setLatestBid] = useState<RealtimeBid | null>(null);
+  const [recentBids, setRecentBids] = useState<RealtimeBid[]>([]);
   const [connected, setConnected] = useState(false);
   const [auctionEnded, setAuctionEnded] = useState(false);
   const [winnerId, setWinnerId] = useState<number | null>(null);
 
   useEffect(() => {
-    // connect to auction-specific Socket.IO namespace
+    if (!auctionId) return;
+
     const socket: Socket = io(`${SOCKET_URL}/auctions`, {
       transports: ['websocket', 'polling'],
+      reconnection: true,
+      reconnectionAttempts: 10,
+      reconnectionDelay: 1000,
     });
 
     socket.on('connect', () => {
       setConnected(true);
 
-      // join room for auction
+      // join auction room to receive updates for this specific auction
       socket.emit(
         'auction:join',
         { auctionId },
-        (response: { success: boolean }) => {
+        (response: { success: boolean; message?: string }) => {
           if (!response?.success) {
-            console.error('Could not join auction room.');
+            console.error(
+              'Failed to join auction room:',
+              response?.message,
+            );
           }
         },
       );
@@ -68,16 +72,30 @@ export function useAuctionRealtime({
       setConnected(false);
     });
 
-    // receive new bid from backend
+    socket.on('connect_error', (error) => {
+      console.error('Auction socket connection failed:', error.message);
+      setConnected(false);
+    });
+
+    // receive bids placed by anyone viewing this auction
     socket.on('bid:new', (event: NewBidEvent) => {
       if (event.auctionId !== auctionId) return;
 
       setCurrentPrice(event.currentPrice);
       setLatestBid(event.bid);
-      setRecentBids((prevBids) => [event.bid, ...prevBids]);
+
+      // avoid showing the same bid twice
+      setRecentBids((previousBids) => {
+        const alreadyExists = previousBids.some(
+          (bid) => bid.id === event.bid.id,
+        );
+
+        if (alreadyExists) return previousBids;
+
+        return [event.bid, ...previousBids];
+      });
     });
 
-    // receive final auction result
     socket.on('auction:ended', (event: AuctionEndedEvent) => {
       if (event.auctionId !== auctionId) return;
 
@@ -86,13 +104,12 @@ export function useAuctionRealtime({
     });
 
     return () => {
-      // leave room and disconnect when page is unmounted
       socket.emit('auction:leave', { auctionId });
       socket.disconnect();
     };
   }, [auctionId]);
 
-  // keep displayed price in sync with initial API response
+  // synchronise displayed price with latest API data
   useEffect(() => {
     setCurrentPrice(initialPrice);
   }, [initialPrice]);
@@ -100,9 +117,9 @@ export function useAuctionRealtime({
   return {
     currentPrice,
     latestBid,
+    recentBids,
     connected,
     auctionEnded,
     winnerId,
-    recentBids,
   };
 }

@@ -62,13 +62,22 @@ export class BidsService {
 
             // check auction's time window
             if (
-              auction.status !== 'ACTIVE' ||
+              (auction.status !== 'ACTIVE' &&
+                auction.status !== 'UPCOMING') ||
               auction.startAt > now ||
               auction.endAt <= now
             ) {
               throw new BadRequestException(
                 'This auction is not currently accepting bids.',
               );
+            }
+
+            // activate upcoming auction immediately when its start time arrives
+            if (auction.status === 'UPCOMING') {
+              await tx.auction.update({
+                where: { id: auctionId },
+                data: { status: 'ACTIVE' },
+              });
             }
 
             // calculate minimum acceptable bid

@@ -1,3 +1,22 @@
+export type AuctionStatus =
+  | 'UPCOMING'
+  | 'ACTIVE'
+  | 'ENDED'
+  | 'CANCELLED';
+
+export interface Bid {
+  id: number;
+  // These are not included in every backend bid response.
+  auctionId?: number;
+  bidderId?: number;
+  amount: string | number;
+  createdAt: string;
+  bidder?: {
+    id: number;
+    name: string;
+  };
+}
+
 export interface Auction {
   id: number;
   artworkId: number;
@@ -7,7 +26,7 @@ export interface Auction {
   minBidIncrement: string | number;
   startAt: string;
   endAt: string;
-  status: 'UPCOMING' | 'ACTIVE' | 'ENDED' | 'CANCELLED';
+  status: AuctionStatus;
   winnerId?: number | null;
   artwork?: {
     id: number;
@@ -31,16 +50,4 @@ export interface Auction {
   };
   createdAt: string;
   updatedAt: string;
-}
-
-export interface Bid {
-  id: number;
-  auctionId: number;
-  bidderId: number;
-  amount: string | number;
-  createdAt: string;
-  bidder?: {
-    id: number;
-    name: string;
-  };
 }

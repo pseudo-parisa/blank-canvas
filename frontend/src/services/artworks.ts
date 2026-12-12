@@ -35,7 +35,7 @@ export async function createArtwork(artwork: Partial<Artwork>): Promise<Artwork>
 }
 
 export async function updateArtwork(id: number, artwork: Partial<Artwork>): Promise<Artwork> {
-  const response = await api.put(`/artworks/${id}`, artwork);
+  const response = await api.patch(`/artworks/${id}`, artwork);
   return response.data;
 }
 

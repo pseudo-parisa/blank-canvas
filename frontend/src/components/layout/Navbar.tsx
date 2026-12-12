@@ -183,8 +183,9 @@ export default function Navbar() {
                         </p>
                       </div>
                     )}
-
-                    {role === 'SELLER' && (
+                    
+                    {(role === 'SELLER' || role === 'ADMIN') && (
+                      <>
                         <Link
                           role="menuitem"
                           to="/my-artworks"
@@ -193,19 +194,16 @@ export default function Navbar() {
                         >
                           My artwork
                         </Link>
-                    )}
 
-                    {role === 'ADMIN' && (
-                      <div className="px-3 py-2.5">
-                        <p className="text-sm text-[#514653]">
-                          Administration
-                        </p>
-
-                        <p className="mt-1 text-xs leading-relaxed text-[#968b99]">
-                          Administration tools will appear here
-                          when the admin dashboard is implemented.
-                        </p>
-                      </div>
+                        <Link
+                          role="menuitem"
+                          to="/my-auctions"
+                          onClick={closeMenus}
+                          className="block rounded-xl px-3 py-2.5 text-sm text-[#514653] transition hover:bg-[#f5eff7] hover:text-[#70577f]"
+                        >
+                          Manage auctions
+                        </Link>
+                      </>
                     )}
                   </div>
 
@@ -330,16 +328,24 @@ export default function Navbar() {
                   </p>
                 )}
 
-                {role === 'SELLER' && (
-                  <p className="px-3 py-3 text-sm text-[#857b89]">
-                    Seller tools — coming later
-                  </p>
-                )}
+                {(role === 'SELLER' || role === 'ADMIN') && (
+                  <>
+                    <Link
+                      to="/my-artworks"
+                      onClick={closeMenus}
+                      className="rounded-xl px-3 py-3 text-sm text-[#514653] transition hover:bg-white"
+                    >
+                      My artwork
+                    </Link>
 
-                {role === 'ADMIN' && (
-                  <p className="px-3 py-3 text-sm text-[#857b89]">
-                    Administration — coming later
-                  </p>
+                    <Link
+                      to="/my-auctions"
+                      onClick={closeMenus}
+                      className="rounded-xl px-3 py-3 text-sm text-[#514653] transition hover:bg-white"
+                    >
+                      Manage auctions
+                    </Link>
+                  </>
                 )}
 
                 <button
